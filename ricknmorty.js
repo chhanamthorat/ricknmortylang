@@ -8,6 +8,7 @@ const path = require("path");
 const readline = require("readline");
 const { Interpreter, show } = require("./src/interpreter");
 const { SchwiftyError } = require("./src/errors");
+const { readLine } = require("./src/stdin");
 
 function runFile(file) {
   let source;
@@ -23,7 +24,7 @@ function runFile(file) {
   }
 
   try {
-    new Interpreter().run(source);
+    new Interpreter({ input: readLine }).run(source);
   } catch (err) {
     if (err instanceof SchwiftyError) {
       console.error(err.message);
@@ -37,8 +38,20 @@ function repl() {
   console.log("RickNMortyLang REPL. type .exit (or ctrl+c) to leave.");
   console.log("tip: wubbaLubbaDubDub(\"hi\") prints stuff\n");
 
-  const interp = new Interpreter();
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout, prompt: "schwifty> " });
+
+  // readline keeps the terminal in raw mode (no echo, no line editing), so
+  // hand it back to normal while showMeWhatYouGot is waiting
+  const input = (prompt) => {
+    const tty = process.stdin.isTTY;
+    if (tty) process.stdin.setRawMode(false);
+    try {
+      return readLine(prompt);
+    } finally {
+      if (tty) process.stdin.setRawMode(true);
+    }
+  };
+  const interp = new Interpreter({ input });
   let buffer = "";
 
   rl.prompt();
