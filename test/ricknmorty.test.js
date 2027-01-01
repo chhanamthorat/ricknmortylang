@@ -268,3 +268,40 @@ test("maxLoops stops runaway loops", () => {
     /pulled the plug/
   );
 });
+
+// ---- showMeWhatYouGot (user input) ----
+
+// runs a snippet with pretend typing. gives back what was printed and asked
+function runWithInput(source, answers) {
+  const lines = [];
+  const prompts = [];
+  new Interpreter({
+    out: (s) => lines.push(s),
+    input: (p) => { prompts.push(p); return answers.shift() ?? null; },
+  }).run(source);
+  return { lines, prompts };
+}
+
+test("showMeWhatYouGot returns the typed text and passes the prompt on", () => {
+  const src = 'pickle a = showMeWhatYouGot("name? ")\nwubbaLubbaDubDub(a, type(showMeWhatYouGot()))';
+  assert.deepStrictEqual(runWithInput(src, ["Morty", "42"]), { lines: ["Morty string"], prompts: ["name? ", ""] });
+});
+
+test("showMeWhatYouGot gives nobodyExists when there's nothing to read", () => {
+  assert.deepStrictEqual(run("wubbaLubbaDubDub(showMeWhatYouGot())"), ["nobodyExists"]);
+});
+
+test("showMeWhatYouGot is a reserved keyword", () => {
+  assert.match(errorOf("pickle showMeWhatYouGot = 1").message, /variable name/);
+  assert.match(errorOf("showMeWhatYouGot").message, /after showMeWhatYouGot/);
+});
+
+test("the cli reads showMeWhatYouGot from stdin, line by line", () => {
+  const { execFileSync } = require("child_process");
+  const os = require("os");
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "schwifty-")), "in.schwifty");
+  fs.writeFileSync(file, 'pickle a = showMeWhatYouGot("? ")\npickle b = showMeWhatYouGot()\nwubbaLubbaDubDub(a, b, showMeWhatYouGot())');
+  const cli = path.join(__dirname, "..", "ricknmorty.js");
+  const out = execFileSync(process.execPath, [cli, file], { input: "Rick\r\nMorty ü", encoding: "utf8" });
+  assert.strictEqual(out, "? Rick Morty ü nobodyExists\n");
+});
