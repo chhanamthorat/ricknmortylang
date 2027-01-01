@@ -56,6 +56,7 @@ If you want a `ricknmorty` command available everywhere, run `npm link` inside t
 |---|---|---|
 | declare a variable | `pickle x = 5` | the pickle episode. obviously |
 | print | `wubbaLubbaDubDub(x)` | long on purpose, you should feel it |
+| read input | `showMeWhatYouGot("name? ")` | the giant heads demand it |
 | if | `ohJeez (cond) { }` | Morty's reaction to every decision |
 | else if | `orMaybeMorty (cond) { }` | |
 | else | `otherDimension { }` | when this reality didn't work out |
@@ -86,6 +87,27 @@ pickle fluid = 100 *burp* - 25
 ```
 
 `pickle` creates a variable. Trying to pickle the same name twice in the same scope is an error, because that's almost always a typo.
+
+### Reading input with showMeWhatYouGot
+
+`showMeWhatYouGot` waits for the user to type a line and hands it back:
+
+```
+pickle name = showMeWhatYouGot("who are you? ")
+wubbaLubbaDubDub("hi", name)
+
+pickle age = num(showMeWhatYouGot("how old are you? "))
+wubbaLubbaDubDub("next year you'll be", age + 1)
+```
+
+- The prompt is optional: `showMeWhatYouGot()` just waits.
+- You always get a string. Use `num()` if you want to do math with it, otherwise `"2" + 2` gives you `"22"`.
+- `num()` raises an error on something like `"banana"`, so wrap it in `tryRick` if you don't trust your user. An empty line becomes `0`.
+- If there's nothing left to read (end of input, or Cancel in the playground) you get `nobodyExists`. Check for it in loops, or they may never stop.
+
+In the terminal it reads from stdin, so piping works too: `echo Morty | node ricknmorty.js file.schwifty`. In the playground it opens a browser dialog.
+
+Full example in `examples/10_show_me_what_you_got.schwifty`.
 
 ### Conditions
 
@@ -217,6 +239,7 @@ src/lexer.js         turns source code into tokens (and throws away *burp*)
 src/parser.js        recursive descent parser, tokens -> syntax tree
 src/interpreter.js   walks the tree and runs it
 src/errors.js        all the error flavour text
+src/stdin.js         reads a line for showMeWhatYouGot (terminal only)
 examples/            a bunch of .schwifty programs, start with 01
 test/                tests, run with npm test
 docs/                the web playground (GitHub Pages serves this)
@@ -231,7 +254,6 @@ Adding your own keyword is pretty much: add it to the `KEYWORDS` map in `lexer.j
 
 - a `plumbus` keyword. no idea what it would do yet. nobody knows what a plumbus does
 - objects / dictionaries
-- reading user input
 - syntax highlighting for VS Code
 
 If you have an idea, open an issue or a PR. Bonus points if the keyword name makes me laugh.

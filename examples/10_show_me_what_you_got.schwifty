@@ -1,0 +1,42 @@
+// showMeWhatYouGot waits for you to type something and hands it back.
+// it's always a string, so use num() when you want to do math.
+
+pickle name = showMeWhatYouGot("what's your name? ")
+ohJeez (name == nobodyExists || name == "") {
+  name = "Morty"
+}
+wubbaLubbaDubDub("show me what you got,", name + "!")
+
+pickle secret = randomDimension(10) + 1
+pickle tries = 0
+
+getSchwifty (schwifty) {
+  pickle answer = showMeWhatYouGot("guess my dimension (1-10): ")
+
+  // nobodyExists means there's no more input, so give up
+  ohJeez (answer == nobodyExists) {
+    wubbaLubbaDubDub("nothing? DISQUALIFIED. it was", secret)
+    wrecked
+  }
+
+  ohJeez (answer == "") { riggity }
+
+  // num() blows up on things that aren't numbers, Rick catches that
+  pickle guess = 0
+  tryRick {
+    guess = num(answer)
+  } fixItRick {
+    wubbaLubbaDubDub("that's not a number,", name)
+    riggity
+  }
+
+  tries = tries + 1
+  ohJeez (guess == secret) {
+    wubbaLubbaDubDub("I LIKE WHAT YOU GOT. tries:", tries)
+    wrecked
+  } orMaybeMorty (guess < secret) {
+    wubbaLubbaDubDub("too low")
+  } otherDimension {
+    wubbaLubbaDubDub("too high")
+  }
+}

@@ -333,6 +333,13 @@ class Parser {
         return { type: "Literal", value: false, line: t.line };
       case "NULL":
         return { type: "Literal", value: null, line: t.line };
+      case "INPUT": {
+        // showMeWhatYouGot() or showMeWhatYouGot("your name? ")
+        this.expect("OP", "(", "'(' after showMeWhatYouGot");
+        const prompt = this.check("OP", ")") ? null : this.expression();
+        this.expect("OP", ")", "')' to close showMeWhatYouGot");
+        return { type: "Input", prompt, line: t.line };
+      }
       case "IDENT":
         return { type: "Identifier", name: t.value, line: t.line };
       case "FUNCTION": {
