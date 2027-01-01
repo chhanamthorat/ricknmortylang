@@ -59,16 +59,31 @@
     runBtn.classList.add("jumping");
     setTimeout(() => runBtn.classList.remove("jumping"), 350);
 
-    let printed = 0;
+    let printed = [];
+    let cancelled = false;
+
+    // showMeWhatYouGot opens a dialog. the page can't repaint while a program
+    // is running, so show the last few printed lines inside the dialog too
+    function ask(question) {
+      // once you hit Cancel we stop asking, so a loop can't trap you in dialogs
+      if (cancelled) return null;
+      const context = printed.slice(-8).concat(question || "showMeWhatYouGot:").join("\n");
+      const answer = window.prompt(context);
+      cancelled = answer === null;
+      addLine(question + (cancelled ? "(cancelled)" : answer), "muted");
+      return answer;
+    }
+
     const interp = new Interpreter({
-      out: (line) => { printed++; addLine(line); },
+      out: (line) => { printed.push(line); addLine(line); },
+      input: ask,
       // stops getSchwifty (schwifty) { } from freezing the tab
       maxLoops: 1000000,
     });
 
     try {
       interp.run(code.value);
-      if (printed === 0) addLine("(ran fine, but nothing was printed. try wubbaLubbaDubDub)", "muted");
+      if (output.childElementCount === 0) addLine("(ran fine, but nothing was printed. try wubbaLubbaDubDub)", "muted");
     } catch (err) {
       if (err instanceof SchwiftyError) addLine(err.message, "err");
       else addLine("something broke inside the interpreter itself: " + err.message, "err");
