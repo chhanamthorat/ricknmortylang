@@ -19,6 +19,7 @@ const KEYWORDS = {
   cronenberg: "THROW",         // things went horribly wrong. raise an error
   tryRick: "TRY",              // let Rick have a go at it
   fixItRick: "CATCH",          // ...and when it blows up, Rick fixes it
+  showMeWhatYouGot: "INPUT",   // the giant heads want to hear from you
 };
 
 // order matters: longer operators first so "==" doesn't get read as "=" "="

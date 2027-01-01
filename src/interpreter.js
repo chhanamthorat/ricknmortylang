@@ -101,8 +101,12 @@ function typeName(value) {
 class Interpreter {
   // maxLoops is mostly for the web playground, so a getSchwifty (schwifty)
   // doesn't freeze someone's browser tab forever
-  constructor({ out = (s) => process.stdout.write(s + "\n"), maxLoops = Infinity } = {}) {
+  // input is what showMeWhatYouGot calls: it gets the prompt text and returns
+  // one line as a string, or null if there's nothing left to read. it has to be
+  // synchronous, and where the line comes from is up to whoever runs us
+  constructor({ out = (s) => process.stdout.write(s + "\n"), input = () => null, maxLoops = Infinity } = {}) {
     this.out = out;
+    this.input = input;
     this.maxLoops = maxLoops;
     this.loops = 0;
     this.globals = new Scope();
@@ -306,6 +310,11 @@ class Interpreter {
 
       case "Call":
         return this.call(node, scope);
+
+      case "Input": {
+        const prompt = node.prompt ? show(this.eval(node.prompt, scope)) : "";
+        return this.input(prompt) ?? null;
+      }
 
       default:
         throw runtimeError(`don't know how to evaluate a ${node.type}. that's a bug, sorry`, node.line);
